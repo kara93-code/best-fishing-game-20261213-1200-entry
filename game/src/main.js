@@ -98,20 +98,20 @@ function cycleBait() {
 }
 
 function panelClick(x, y) {
-  const px = PANEL_X + 22, w = W - PANEL_X - 44;
-  if (y > 92 && y < 134) { g.tab = x < px + w / 2 ? 'log' : 'shop'; return; }
+  const px = PANEL_X + 24, w = W - PANEL_X - 48;
+  if (y > 98 && y < 144) { g.tab = x < px + w / 2 ? 'log' : 'shop'; return; }
   if (g.tab !== 'shop') return;
-  let ry = 172;
-  for (let i = 0; i < RODS.length; i++, ry += 62) {
-    if (y > ry && y < ry + 54 && i === g.rod + 1) {
+  let ry = 184;
+  for (let i = 0; i < RODS.length; i++, ry += 66) {
+    if (y > ry && y < ry + 58 && i === g.rod + 1) {
       if (g.coins >= RODS[i].price) { g.coins -= RODS[i].price; g.rod = i; say(`${RODS[i].name} bought! Cast ${RODS[i].cast} m — deeper water open.`, 4); }
       else say(`Need ${RODS[i].price} coins for the ${RODS[i].name} — you have ${g.coins}.`, 3.4);
       return;
     }
   }
-  ry += 16;
-  for (let i = 0; i < BAITS.length; i++, ry += 58) {
-    if (y > ry && y < ry + 50) {
+  ry += 20;
+  for (let i = 0; i < BAITS.length; i++, ry += 62) {
+    if (y > ry && y < ry + 54) {
       if (g.baitsOwned.includes(i)) { g.bait = i; say(`${BAITS[i].name} on the line.`, 2.4); }
       else if (g.coins >= BAITS[i].price) { g.coins -= BAITS[i].price; g.baitsOwned.push(i); g.bait = i; say(`${BAITS[i].name} bought and on the line!`, 3.4); }
       else say(`Need ${BAITS[i].price} coins for ${BAITS[i].name} — you have ${g.coins}.`, 3.4);
@@ -128,7 +128,7 @@ function toGame(e) {
 canvas.addEventListener('pointerdown', e => {
   const p = toGame(e);
   if (p.x > PANEL_X) { panelClick(p.x, p.y); return; }
-  if (p.y > 182 && p.y < 236 && p.x < 680 && g.phase === 'ready') { chooseSpot(Math.floor((p.x - 26) / 218)); return; }
+  if (p.y > 664 && p.x < 440 && g.phase === 'ready') { chooseSpot((g.spot + 1) % SPOTS.length); return; }
   press();
 });
 addEventListener('pointerup', release);
@@ -192,7 +192,7 @@ function stage(name) {
     const species = SPECIES.find(s => s.id === 'tuna');
     g.fish = { species, kg: 7.84, coins: 298 };
     g.phase = 'reeling'; g.tension = 81; g.fishRunning = true; g.holding = true;
-    g.fishPos = { x: 668, y: WATER_Y - 6 }; g.distance = 368; g.bobber.x = 700;
+    g.fishPos = { x: 702, y: WATER_Y - 26 }; g.distance = 348; g.bobber.x = 700;
     g.message = 'FISH RUNNING — release or the line snaps!'; g.messageT = 99; g.time = 4.2;
   } else if (name === 'weigh') {
     g.spot = 1; g.tide = 0; g.castsLeft = 3;
