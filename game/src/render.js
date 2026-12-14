@@ -340,7 +340,7 @@ function drawHud(c, g) {
   });
   // big action prompt when waiting for the player
   if (g.phase === 'ready') {
-    shadowText(c, 'HOLD SPACE — release to cast', PANEL_X / 2 + 60, 196, 34, PAPER, 'center');
+    shadowText(c, 'HOLD SPACE — release to cast', PANEL_X / 2 + 60, 254, 34, PAPER, 'center');
   }
   if (g.message && g.phase !== 'landed' && g.phase !== 'ready') {
     c.font = '800 28px "Segoe UI", system-ui, sans-serif';
