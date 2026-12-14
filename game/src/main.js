@@ -44,17 +44,20 @@ function landBobber() {
 }
 
 function hookFish() {
+  const window = g.fish.kg > 2.2 ? 1.15 : 0.8;
+  g.fish.perfect = g.biteT >= window * 0.6; // hooked in the first 40% of the window
+  if (g.fish.perfect) g.fish.coins = Math.round(g.fish.coins * 1.1);
   g.phase = 'reeling';
   g.distance = g.bobber.x - 300;
   g.tension = 34; g.runT = 0.8 + rand() * 1.2; g.fishRunning = false;
   g.fishPos = { x: g.bobber.x - 30, y: WATER_Y + 18 };
-  say(`Hooked! ${g.fish.species.name} — hold to reel, release when it runs!`, 3);
+  say(g.fish.perfect ? `PERFECT HOOK! ${g.fish.species.name} +10% value — hold to reel, release when it runs!` : `Hooked! ${g.fish.species.name} — hold to reel, release when it runs!`, 3);
 }
 
 function landFish() {
   const f = g.fish;
   g.caught++; g.totalKg += f.kg; g.dayValue += f.coins; g.coins += f.coins;
-  g.log.push({ species: f.species, kg: f.kg, coins: f.coins, spot: SPOTS[g.spot].name });
+  g.log.push({ species: f.species, kg: f.kg, coins: f.coins, spot: SPOTS[g.spot].name, perfect: !!f.perfect });
   g.phase = 'landed'; g.freshLog = 6; g.tab = 'log';
   say(`${f.species.name} ${f.kg.toFixed(2)} kg — +${f.coins} coins logged!`, 4);
 }
@@ -190,7 +193,7 @@ function stage(name) {
     g.spot = 2; g.rod = 1; g.bait = 2; g.baitsOwned = [0, 1, 2]; g.tide = 0; g.castsLeft = 2;
     add('bream', 1.84); add('bass', 2.63); add('eel', 1.92); add('cod', 4.41);
     const species = SPECIES.find(s => s.id === 'tuna');
-    g.fish = { species, kg: 7.84, coins: 298 };
+    g.fish = { species, kg: 7.84, coins: 298, perfect: true };
     g.phase = 'reeling'; g.tension = 81; g.fishRunning = true; g.holding = true;
     g.fishPos = { x: 702, y: WATER_Y - 26 }; g.distance = 348; g.bobber.x = 700;
     g.message = 'FISH RUNNING — release or the line snaps!'; g.messageT = 99; g.time = 4.2;
@@ -198,9 +201,9 @@ function stage(name) {
     g.spot = 1; g.tide = 0; g.castsLeft = 3;
     add('sprat', 0.52); add('perch', 1.08); add('mullet', 1.31);
     const species = SPECIES.find(s => s.id === 'koi');
-    g.fish = { species, kg: 3.26, coins: 196 };
+    g.fish = { species, kg: 3.26, coins: 196, perfect: true };
     g.caught++; g.totalKg += 3.26; g.dayValue += 196; g.coins += 196;
-    g.log.push({ species, kg: 3.26, coins: 196, spot: 'Reed Edge' });
+    g.log.push({ species, kg: 3.26, coins: 196, spot: 'Reed Edge', perfect: true });
     g.phase = 'landed'; g.freshLog = 99; g.time = 2.6;
     g.message = 'First-Light Koi 3.26 kg — +196 coins logged!'; g.messageT = 99;
   } else if (name === 'shop') {

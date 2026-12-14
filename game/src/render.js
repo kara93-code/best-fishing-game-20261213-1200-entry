@@ -43,6 +43,16 @@ export function drawFish(c, x, y, len, species, flip, alpha = 1, bend = 0) {
   c.quadraticCurveTo(len * 0.04, -h * 1.04, len * 0.2, -h * 0.62); c.closePath(); c.fill();
   c.beginPath(); c.moveTo(len * 0.12, h * 0.3);
   c.quadraticCurveTo(len * 0.02, h * 0.85, -len * 0.1, h * 0.72); c.closePath(); c.fill();
+  c.save(); c.beginPath(); c.moveTo(-len * 0.46, 0);
+  c.quadraticCurveTo(-len * 0.02, -h * 1.02, len * 0.36, -h * 0.4);
+  c.quadraticCurveTo(len * 0.56, 0, len * 0.36, h * 0.4);
+  c.quadraticCurveTo(-len * 0.02, h * 1.02, -len * 0.46, 0); c.clip();
+  c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = Math.max(1.2, len * 0.012);
+  const sr = len * 0.075;
+  for (let row = -3; row <= 3; row++) for (let col = -4; col <= 4; col++) {
+    c.beginPath(); c.arc(col * sr * 1.5 + (row % 2) * sr * 0.75, row * sr * 0.95, sr, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+  }
+  c.restore();
   c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = Math.max(1.6, len * 0.018);
   for (const t of [0.24, 0.04, -0.16]) {
     c.beginPath(); c.moveTo(len * t, -h * 0.64); c.quadraticCurveTo(len * (t - 0.09), 0, len * t, h * 0.64); c.stroke();
@@ -116,6 +126,10 @@ function drawWater(c, g, t) {
     c.fillStyle = `rgba(255,208,134,${0.55 - (y - WATER_Y) / 680})`;
     c.fillRect(x, y, 18 + (i % 5) * 8, 3);
   }
+  const refl = c.createLinearGradient(0, WATER_Y, 0, WATER_Y + 190);
+  refl.addColorStop(0, 'rgba(255,190,110,.4)'); refl.addColorStop(1, 'rgba(255,190,110,0)');
+  c.fillStyle = refl;
+  c.beginPath(); c.moveTo(694, WATER_Y); c.lineTo(792, WATER_Y); c.lineTo(838, WATER_Y + 190); c.lineTo(648, WATER_Y + 190); c.fill();
   // active species, readable silhouettes with rim light
   const active = activeSpecies(g.spot, g.tide);
   active.forEach((s, i) => {
@@ -188,6 +202,9 @@ function drawPierAndAngler(c, g, t) {
   coat.addColorStop(0, '#d95f47'); coat.addColorStop(1, '#a83e2e');
   c.fillStyle = coat; rr(c, -19, -132, 40, 74, 14); c.fill();
   c.fillStyle = '#8c3427'; c.fillRect(-19, -78, 40, 9);
+  c.fillStyle = GOLD; c.fillRect(-16, -128, 34, 10); c.fillRect(10, -120, 9, 26);
+  c.fillStyle = '#7c2d20'; for (const by of [-104, -92]) { c.beginPath(); c.arc(2, by, 2.6, 0, 7); c.fill(); }
+  c.strokeStyle = 'rgba(60,20,14,.55)'; c.lineWidth = 2; c.strokeRect(-15, -70, 14, 11);
   c.fillStyle = GOLD; c.fillRect(-4, -78, 11, 9);
   c.fillStyle = '#eebd94'; c.beginPath(); c.arc(5, -150, 18, 0, 7); c.fill();
   c.fillStyle = '#5a3a26'; c.beginPath(); c.arc(12, -142, 9, 0, Math.PI); c.fill(); // beard
@@ -276,6 +293,16 @@ function drawLineAndFish(c, g, t, tip) {
   c.save(); c.translate(fx, fy); c.rotate(-0.1 + Math.sin(t * 9) * 0.07); c.translate(-fx, -fy);
   drawFish(c, fx, fy, len, f.species, true, 1, Math.sin(t * 14) * 11);
   c.restore();
+  // depth gauge: how deep the line is fishing
+  const depthM = (2 + f.species.depth * 14).toFixed(0);
+  const gx = Math.min(PANEL_X - 118, fx + len * 0.62 + 26), gy = WATER_Y - 138;
+  rr(c, gx, gy, 92, 118, 13); c.fillStyle = 'rgba(8,24,34,.8)'; c.fill();
+  c.strokeStyle = 'rgba(159,195,212,.6)'; c.lineWidth = 2; c.stroke();
+  text(c, 'DEPTH', gx + 46, gy + 26, 15, '#9fc3d4', 800, 'center');
+  text(c, `${depthM} m`, gx + 46, gy + 58, 30, PAPER, 800, 'center');
+  rr(c, gx + 16, gy + 72, 60, 10, 5); c.fillStyle = '#1c3d4f'; c.fill();
+  rr(c, gx + 16, gy + 72, Math.max(10, 60 * f.species.depth), 10, 5); c.fillStyle = GOLD; c.fill();
+  text(c, f.perfect ? 'PERFECT +10%' : 'clean hook', gx + 46, gy + 106, 14, f.perfect ? GOLD : '#9fc3d4', 800, 'center');
   if (g.phase === 'reeling') {
     const label = `${f.species.name} · ${f.kg.toFixed(2)} kg`;
     c.font = '800 28px "Segoe UI", system-ui, sans-serif';
@@ -287,7 +314,9 @@ function drawLineAndFish(c, g, t, tip) {
 }
 
 function drawHud(c, g) {
-  shadowText(c, 'DAWN LEDGER', 28, 62, 52, PAPER);
+  c.save(); c.shadowColor = 'rgba(6,16,24,.6)'; c.shadowBlur = 7; c.shadowOffsetY = 2;
+  c.fillStyle = PAPER; c.font = '800 54px Georgia, "Times New Roman", serif'; c.textAlign = 'left';
+  c.fillText('D A W N   L E D G E R', 28, 62); c.restore();
   shadowText(c, '12 Species · 3 Tides · One Harbor', 30, 96, 22, '#ffe3a3');
   // one goal pill: the day's target, always readable
   const label = `${g.caught} caught · ${g.totalKg.toFixed(1)} kg · ${g.dayValue}/${DAY_TARGET} coins`;
@@ -297,6 +326,18 @@ function drawHud(c, g) {
   c.strokeStyle = 'rgba(247,200,115,.7)'; c.lineWidth = 2; c.stroke();
   text(c, label, 50, 143, 24, PAPER, 800);
   if (g.dayValue >= DAY_TARGET) shadowText(c, 'TARGET MET!', 28 + w + 16, 143, 24, GOLD);
+  // spot decision, visible: active spot lit, locked spot named with its rod
+  let sx = 28;
+  SPOTS.forEach((sp, i) => {
+    const locked = sp.rod > g.rod;
+    const label = locked ? `${sp.name} · needs ${RODS[sp.rod].name}` : sp.name;
+    c.font = '800 19px "Segoe UI", system-ui, sans-serif';
+    const sw = c.measureText(label).width + 34;
+    rr(c, sx, 168, sw, 38, 19);
+    c.fillStyle = i === g.spot ? GOLD : 'rgba(8,24,34,.62)'; c.fill();
+    text(c, label, sx + 17, 193, 19, i === g.spot ? INK : locked ? '#8fb0c0' : PAPER, 800);
+    sx += sw + 10;
+  });
   // big action prompt when waiting for the player
   if (g.phase === 'ready') {
     shadowText(c, 'HOLD SPACE — release to cast', PANEL_X / 2 + 60, 196, 34, PAPER, 'center');
@@ -332,7 +373,10 @@ function drawPanel(c, g) {
   c.fillStyle = '#102936'; c.fillRect(PANEL_X, 0, W - PANEL_X, H);
   c.fillStyle = GOLD; c.fillRect(PANEL_X, 0, 3, H);
   const x = PANEL_X + 24, w = W - PANEL_X - 48;
-  text(c, "TODAY'S LEDGER", x, 52, 27, PAPER, 800);
+  rr(c, x - 8, 16, w + 16, 74, 12); c.fillStyle = 'rgba(253,246,227,.1)'; c.fill();
+  c.strokeStyle = 'rgba(247,200,115,.35)'; c.lineWidth = 1.6; c.stroke();
+  c.fillStyle = PAPER; c.font = '800 28px Georgia, serif'; c.textAlign = 'left';
+  c.fillText("Today's Ledger", x, 52);
   text(c, `${g.coins} coins · tide turns in ${g.castsLeft}`, x, 82, 17, GOLD, 700);
   [['LOG', 'log'], ['SHOP', 'shop']].forEach(([label, id], i) => {
     const tx = x + i * (w / 2 + 4), tw = w / 2 - 4;
@@ -360,7 +404,7 @@ function drawLog(c, g, x, w) {
     if (fresh) { c.strokeStyle = GOLD; c.lineWidth = 2.4; c.stroke(); }
     drawFish(c, x + 38, y + 27, 58, row.species, false, 1);
     text(c, row.species.name, x + 76, y + 25, row.species.name.length > 12 ? 17 : 19, PAPER, 800);
-    text(c, `${row.kg.toFixed(2)} kg · ${row.spot}`, x + 76, y + 46, 15, '#9fc3d4', 600);
+    text(c, row.perfect ? `${row.kg.toFixed(2)} kg · PERFECT +10%` : `${row.kg.toFixed(2)} kg · ${row.spot}`, x + 76, y + 46, 15, row.perfect ? GOLD : '#9fc3d4', 700);
     text(c, `+${row.coins}`, x + w - 12, y + 36, 24, GOLD, 800, 'right');
     y += 62;
   }
@@ -402,9 +446,9 @@ function drawWeighCard(c, g) {
   c.fillStyle = 'rgba(6,18,26,.38)'; c.fillRect(0, 0, PANEL_X, 664);
   rr(c, cx - 262, cy - 158, 524, 316, 24); c.fillStyle = PAPER; c.fill();
   c.strokeStyle = GOLD; c.lineWidth = 5; c.stroke();
-  text(c, 'LANDED!', cx, cy - 118, 34, RED, 800, 'center');
-  drawFish(c, cx, cy - 12, 216 + f.kg * 12, f.species, false, 1, Math.sin(g.time * 8) * 7);
-  text(c, f.species.name, cx, cy + 56, 42, INK, 800, 'center');
+  text(c, f.perfect ? 'PERFECT HOOK! +10%' : 'LANDED!', cx, cy - 118, 34, RED, 800, 'center');
+  drawFish(c, cx, cy - 20, 192 + f.kg * 10, f.species, false, 1, Math.sin(g.time * 8) * 7);
+  text(c, f.species.name, cx, cy + 66, 42, INK, 800, 'center');
   text(c, `${f.kg.toFixed(2)} kg`, cx - 124, cy + 114, 48, INK, 800, 'center');
   text(c, `+${f.coins} coins`, cx + 128, cy + 114, 42, '#9a6a1e', 800, 'center');
   text(c, `Catch #${g.caught} logged · day value ${g.dayValue} / ${DAY_TARGET}`, cx, cy + 146, 20, '#5a6b74', 700, 'center');
@@ -420,4 +464,7 @@ export function drawScene(c, g) {
   drawBottom(c, g);
   drawPanel(c, g);
   drawWeighCard(c, g);
+  const vig = c.createRadialGradient(W / 2, H / 2, H * 0.42, W / 2, H / 2, H * 0.95);
+  vig.addColorStop(0, 'rgba(20,10,0,0)'); vig.addColorStop(1, 'rgba(20,10,0,.26)');
+  c.fillStyle = vig; c.fillRect(0, 0, W, H);
 }
